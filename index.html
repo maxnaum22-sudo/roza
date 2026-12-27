@@ -36,7 +36,7 @@ function frame(now){
  else{if(!parts.length)parts=last.map(p=>({...p,vx:20+Math.random()*90,vy:(Math.random()-.6)*60}));
   const dt=t-10.6;x.globalAlpha=Math.max(0,1-dt/3);for(const p of parts){x.fillStyle=p.col;x.fillText(p.ch,p.x+p.vx*dt,p.y+p.vy*dt+Math.sin(dt*3+p.gx)*6)}x.globalAlpha=1}
  x.fillStyle='#e9cbd3';x.font='20px system-ui,sans-serif';x.textAlign='center';
- const msg=t<10.6?'для тебя:':'для тебя: я тебя люблю ❤';x.fillText(msg,W/2,H*.11);
+ const msg=t<10.6?'для тебя:':'от Максима, люблю тебя ❤';x.fillText(msg,W/2,H*.11);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script></body></html>
