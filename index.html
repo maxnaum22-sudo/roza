@@ -1,0 +1,42 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>для тебя 🌸</title>
+<meta name="claude:search" content="Анимированная роза из букв, которая распускается и рассыпается. Открытка-сюрприз на тёмно-бордовом фоне.">
+<style>html,body{margin:0;height:100%;background:#1e0812;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas></canvas>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),WORD='люблю',LAYERS=[[3,.34],[5,.52],[5,.7],[7,.86],[7,1]];
+let W,H,parts=[],last=[];
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+function rose(t){
+ const b=ease(t/5),R=Math.min(W*.44,H*.3),cell=R/36,cx=W/2,cy=H*.48,buf=new Map(),yaw=t*.3,tl=1.0;
+ LAYERS.forEach(([k,len],l)=>{for(let i=0;i<k;i++){const phi=6.283*i/k+l*.7;
+  for(let a=0;a<=1;a+=.035)for(let v=-1;v<=1;v+=.07){
+   const open=(.12+l*.2)*(.35+.65*b), w=len*Math.sin(Math.PI*(.12+a*.76))*(l<2?.8:.62);
+   const r=len*(Math.sin(open)*a+.12*a*a*a*b)+.04, z=len*Math.cos(open)*a*.6-l*.05+v*v*.12*len;
+   const th=phi+v*w/(r+.35);
+   const px=Math.cos(th+yaw)*r, py=Math.sin(th+yaw)*r;
+   const sx=px, sy=py*Math.cos(tl*.5)-z*Math.sin(tl*.5), depth=py*Math.sin(tl*.5)+z*Math.cos(tl*.5);
+   const gx=Math.round(sx*R/cell),gy=Math.round(sy*R/cell),key=gx+','+gy,o=buf.get(key);
+   if(!o||depth>o.d){const edge=a>.9||Math.abs(v)>.9;
+    const s=Math.max(0,Math.min(1,.18+.5*a-.18*Math.cos(th+yaw+.9)+(edge?.35:0)));
+    buf.set(key,{d:depth,x:cx+gx*cell,y:cy+gy*cell,gx,gy,s})}
+  }}});
+ x.font=`bold ${cell*1.6}px monospace`;x.textAlign='center';x.textBaseline='middle';
+ last=[];
+ for(const p of buf.values()){const s=p.s;p.col=`hsl(${345-s*5},${70+s*15}%,${20+s*s*62}%)`;p.ch=WORD[(((p.gx+p.gy*3)%5)+5)%5];
+  x.fillStyle=p.col;x.fillText(p.ch,p.x,p.y);last.push(p)}
+}
+const petals=Array.from({length:14},()=>[Math.random(),Math.random(),2+Math.random()*4]);
+let start=performance.now(),prev=-1;
+function frame(now){
+ const t=((now-start)/1000)%15;
+ const g=x.createRadialGradient(W/2,H*.45,0,W/2,H*.45,H*.6);g.addColorStop(0,'#4a1028');g.addColorStop(1,'#1e0812');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(230,90,130,.45)';for(const [a,b,s] of petals){x.beginPath();x.ellipse((a*W+Math.sin(now/900+b*9)*20),(b*H+now*s/150)%H,s,s*.6,a*6,0,7);x.fill()}
+ if(t<10.6){rose(t);parts=[]}
+ else{if(!parts.length)parts=last.map(p=>({...p,vx:20+Math.random()*90,vy:(Math.random()-.6)*60}));
+  const dt=t-10.6;x.globalAlpha=Math.max(0,1-dt/3);for(const p of parts){x.fillStyle=p.col;x.fillText(p.ch,p.x+p.vx*dt,p.y+p.vy*dt+Math.sin(dt*3+p.gx)*6)}x.globalAlpha=1}
+ x.fillStyle='#e9cbd3';x.font='20px system-ui,sans-serif';x.textAlign='center';
+ const msg=t<10.6?'для тебя:':'для тебя: я тебя люблю ❤';x.fillText(msg,W/2,H*.11);
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
